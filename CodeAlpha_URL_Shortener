@@ -1,0 +1,37 @@
+from flask import Flask, request, redirect
+
+app = Flask(__name__)
+
+url_data = {}
+
+@app.route('/')
+def home():
+    return '''
+    <h2>Simple URL Shortener</h2>
+    <form method="POST" action="/shorten">
+        <input type="text" name="long_url" placeholder="Enter URL">
+        <button type="submit">Shorten</button>
+    </form>
+    '''
+
+@app.route('/shorten', methods=['POST'])
+def shorten():
+    long_url = request.form['long_url']
+    short_code = str(len(url_data) + 1)
+
+    url_data[short_code] = long_url
+
+    return f'<a href="/{short_code}">Open Short URL</a>'
+
+@app.route('/<short_code>')
+def redirect_url(short_code):
+    long_url = url_data.get(short_code)
+
+    if long_url:
+        return redirect(long_url)
+
+    return "URL not found"
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+
